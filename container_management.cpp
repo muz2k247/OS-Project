@@ -78,6 +78,14 @@ void processWaitingQueue() {
         int i = waitingQueue.front();
         Container &c = containers[i];
 
+        if (c.cpu > c.cpuLimit || c.ram > c.ramLimit) {
+            waitingQueue.pop();
+            c.waiting = false;
+            cout << "Container " << c.name
+                 << " exceeded its resource limit and was removed from the waiting queue.\n";
+            continue;
+        }
+
         // Check whether resources are sufficient
         if (c.cpu > availableCPU || c.ram > availableRAM) {
             cout << "Container " << c.name
@@ -111,6 +119,11 @@ void startContainer(int i) {
 
     if (c.waiting) {
         cout << "Container is already in the waiting queue!\n";
+        return;
+    }
+
+    if (c.cpu > c.cpuLimit || c.ram > c.ramLimit) {
+        cout << "Container limit exceeded!\n";
         return;
     }
 
